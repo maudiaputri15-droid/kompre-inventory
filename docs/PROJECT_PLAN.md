@@ -7,9 +7,10 @@ Tanggal: 30 November 2026. Acuan: `../AGENTS.md`.
 Rancangan Phase 1 telah disetujui pengguna dalam percakapan. Dokumen ini
 memformalkan rancangan tersebut. Phase 2 sudah diimplementasikan dan diverifikasi
 (9 test setup lulus dan smoke HTTP); Phase 3 skema database dan constraint selesai;
-Phase 4 model OOP sampai Phase 11 audit repository selesai (total 242 test lulus,
-Docker build/run/restart/persistensi terverifikasi, repository publik diaudit).
-Lihat TEST_RESULTS.md dan REPOSITORY_AUDIT.md. Review
+Phase 4 model OOP sampai Phase 12 README selesai (total 242 test lulus, Docker
+build/run/restart/persistensi terverifikasi, repository publik diaudit, dan
+README Indonesia tersedia). Lihat README.md, TEST_RESULTS.md, dan
+REPOSITORY_AUDIT.md. Review
 proposal oleh
 Developer, QA, dan Reviewer telah dilakukan di sesi sebelumnya. Review independen
 atas file final belum dilakukan karena delegasi sesi saat ini tidak tersedia.
@@ -106,6 +107,7 @@ Skema/konsistensi: [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 Penanganan error: [ERROR_HANDLING.md](ERROR_HANDLING.md).
 Docker: [DOCKER_GUIDE.md](DOCKER_GUIDE.md).
 Repository: [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md).
+README: [README.md](../README.md).
 Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 
 ## Tahapan dan gate
@@ -123,7 +125,7 @@ Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 | 9 | Pengujian lengkap, TEST_RESULTS.md | pytest -v; hasil aktual |
 | 10 | Dockerfile, compose, DOCKER_GUIDE.md | Build/run/restart/persistensi dan Compose terverifikasi |
 | 11 | Repository dan milestone Git | Audit tracked file, secret, `.gitignore`, commit, dan remote terverifikasi |
-| 12 | README Indonesia | Instruksi cocok dengan aplikasi |
+| 12 | README Indonesia | Instruksi instalasi, run, API, test, Docker, dan troubleshooting sesuai aplikasi |
 | 13 | Panduan belajar dan presentasi | Referensi kode nyata dan alur demonstrasi |
 | 14 | Audit akhir | Checklist rubric dan laporan keterbatasan |
 

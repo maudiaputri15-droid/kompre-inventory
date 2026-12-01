@@ -118,7 +118,8 @@ Hasil:
 
 ## 6. Batasan dan tindak lanjut
 
-- `README.md` belum ada dan menjadi deliverable Phase 12.
+- `README.md` sudah ditambahkan pada Phase 12; audit ini tetap mencatat kondisi
+  repository saat Phase 11.
 - Repository belum memiliki license, description, atau topics. Ini tidak
   menghalangi fungsi proyek dan tidak diubah tanpa kebutuhan eksplisit.
 - Tidak ada CI/CD; di luar scope proyek pembelajaran ini.
