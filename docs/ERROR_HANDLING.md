@@ -1,11 +1,12 @@
 # Penanganan Error
 
-Status: diverifikasi pada Phase 8, 1 Desember 2026. Dokumen ini menjelaskan
-kontrak error yang sudah diimplementasikan pada Phase 6 dan membuktikan sepuluh
-skenario wajib Phase 8. Tidak ada perubahan kode aplikasi pada Phase 8 karena
-handler dan validasi yang dibutuhkan sudah ada; yang ditambahkan adalah
-verifikasi, dokumentasi, dan koreksi contoh pesan di
-[API_SPECIFICATION.md](API_SPECIFICATION.md).
+Status: diverifikasi pada Phase 8 dan diperluas pada Phase 9, 1 Desember 2026.
+Dokumen ini menjelaskan kontrak error yang sudah diimplementasikan pada Phase 6
+dan membuktikan sepuluh skenario wajib Phase 8. Tidak ada perubahan kode
+aplikasi pada Phase 8 karena handler dan validasi yang dibutuhkan sudah ada;
+yang ditambahkan adalah verifikasi, dokumentasi, dan koreksi contoh pesan di
+[API_SPECIFICATION.md](API_SPECIFICATION.md). Phase 9 menambahkan test integrasi
+lock timeout nyata dengan dua proses.
 
 ## 1. Tujuan
 
@@ -209,7 +210,11 @@ Phase 8 karena kontrak API dan pemetaan error tidak berubah.
 - Query database memakai parameter, bukan penggabungan string SQL.
 - Test `test_unexpected_exception_is_safe_500` memastikan teks rahasia,
   `Traceback`, dan path internal tidak muncul dalam respons.
-- Test `test_database_lock_returns_503` memastikan lock dipetakan dengan aman.
+- Test `test_database_lock_returns_503` memastikan error lock yang disuntikkan
+  dipetakan dengan aman.
+- Test `test_real_database_lock_from_another_process_returns_503` memegang lock
+  dari proses kedua, memastikan request sungguh menunggu timeout, lalu menerima
+  `503` tanpa membuat barang.
 - `errors` hanya berisi nama field dan pesan validasi yang memang ditujukan untuk
   pengguna.
 
@@ -234,8 +239,10 @@ Fokus pada test yang membuktikan sepuluh skenario:
   "tests/test_api.py::test_malformed_json_is_400" -q
 ```
 
-Hasil aktual Phase 8: **35 passed in 2.00s**. Seluruh suite: **241 passed in
-12.11s**. Tidak ada test yang dihapus atau dilewati.
+Hasil aktual Phase 8: **35 passed in 2.00s**. Seluruh suite saat Phase 8 ditutup:
+**241 passed**. Tidak ada test yang dihapus atau dilewati. Phase 9 menambahkan
+test lock timeout nyata sehingga suite menjadi **242 passed**; rincian di
+[TEST_RESULTS.md](TEST_RESULTS.md).
 
 Untuk memeriksa satu skenario secara manual, gunakan Flask test client atau
 `curl` ke server lokal. Jangan mengarahkan percobaan destruktif ke database
@@ -243,9 +250,12 @@ produksi/pengguna.
 
 ## 10. Batasan
 
-- `503` diuji dengan `sqlite3.OperationalError("database is locked")` yang
-  disuntikkan, bukan dua proses yang benar-benar menunggu lock timeout. Uji lock
-  nyata dengan dua proses tetap menjadi pekerjaan Phase 9.
+- `503` diuji dengan dua cara: error
+  `sqlite3.OperationalError("database is locked")` yang disuntikkan dan lock
+  nyata dari proses kedua. Test nyata
+  (`test_real_database_lock_from_another_process_returns_503`) lulus dalam 6.35s
+  saat dijalankan sendiri; waktu tunggu 5 detik memang bagian dari kontrak,
+  bukan pengukuran performa.
 - Belum ada autentikasi, rate limiting, atau request ID; ketiganya di luar scope
   proyek.
 - Error pada rendering halaman HTML tidak termasuk kontrak API JSON ini.
@@ -254,7 +264,7 @@ produksi/pengguna.
   [API_SPECIFICATION.md](API_SPECIFICATION.md) sudah dikoreksi agar sesuai dengan
   implementasi.
 - Review independen masih terblokir (`Permission denied: subagent`); review
-  Phase 8 dilakukan sendiri terhadap status, envelope, state database, dan hasil
+  Phase 8–9 dilakukan sendiri terhadap status, envelope, state database, dan hasil
   test riil. Ini bukan review independen.
 
 ## 11. File terkait

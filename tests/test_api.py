@@ -2,6 +2,10 @@
 
 import json
 import sqlite3
+import subprocess
+import sys
+import textwrap
+import time
 
 import pytest
 
@@ -544,3 +548,75 @@ def test_database_lock_returns_503(client, app, monkeypatch):
     monkeypatch.setattr(InventoryService, "list_items", locked)
     body = assert_error(client.get("/api/items"), 503)
     assert "sibuk" in body["message"].lower()
+
+
+def test_real_database_lock_from_another_process_returns_503(
+    client, app, tmp_path
+):
+    """Hold a write lock outside Flask and verify the real timeout path."""
+    ready = tmp_path / "lock-ready"
+    release = tmp_path / "lock-release"
+    script = textwrap.dedent(
+        """
+        import sqlite3
+        import sys
+        import time
+        from pathlib import Path
+
+        database, ready, release = (Path(value) for value in sys.argv[1:4])
+        connection = sqlite3.connect(
+            database, timeout=5.0, isolation_level=None
+        )
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            ready.write_text("locked", encoding="utf-8")
+            while not release.exists():
+                time.sleep(0.01)
+        finally:
+            connection.close()
+        """
+    )
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            script,
+            str(app.config["DATABASE"]),
+            str(ready),
+            str(release),
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    helper_rc = None
+    helper_stderr = ""
+    try:
+        deadline = time.monotonic() + 5
+        while not ready.exists() and time.monotonic() < deadline:
+            if process.poll() is not None:
+                break
+            time.sleep(0.01)
+        helper_error = (
+            process.stderr.read() if process.poll() is not None else ""
+        )
+        assert ready.exists(), f"Lock helper tidak siap: {helper_error}"
+
+        app.config["PROPAGATE_EXCEPTIONS"] = False
+        response = client.post(
+            "/api/items", json={"name": "Terkunci", "price": 5000}
+        )
+        body = assert_error(response, 503)
+        assert "sibuk" in body["message"].lower()
+    finally:
+        release.write_text("release", encoding="utf-8")
+        try:
+            helper_rc = process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            helper_rc = process.wait(timeout=5)
+        helper_stderr = process.stderr.read()
+        process.stderr.close()
+
+    assert helper_rc == 0, f"Lock helper gagal: {helper_stderr}"
+    assert assert_success(client.get("/api/items"), 200) == []

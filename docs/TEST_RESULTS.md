@@ -2,7 +2,8 @@
 
 Tanggal: 30 November – 1 Desember 2026. Scope kumulatif: factory, konfigurasi,
 lifecycle SQLite, startup lokal, skema database, model OOP, service inventaris,
-REST API JSON, frontend Fetch API, dan penanganan error. Belum mencakup Docker.
+REST API JSON, frontend Fetch API, penanganan error, dan pengujian lengkap.
+Belum mencakup Docker.
 
 ## Phase 2 — Setup aplikasi
 
@@ -340,12 +341,110 @@ memakai envelope yang sama dan tidak ada yang menjadi `500`. Rincian request,
 contoh respons, alur handler, dan perilaku frontend ada di
 [ERROR_HANDLING.md](ERROR_HANDLING.md).
 
-Keterbatasan Phase 8: `503` masih diuji dengan
-`sqlite3.OperationalError("database is locked")` yang disuntikkan, bukan lock
-timeout nyata dua proses; skenario itu menjadi bagian Phase 9. Review independen
-tetap terblokir (`Permission denied: subagent`); review dilakukan sendiri
-terhadap status, envelope, state database, dan hasil test riil. Status Phase 8:
-selesai untuk verifikasi dan dokumentasi; kode aplikasi tidak berubah.
+Keterbatasan Phase 8: `503` diuji dengan
+`sqlite3.OperationalError("database is locked")` yang disuntikkan. Lock timeout
+nyata dengan dua proses ditambahkan dan lulus pada Phase 9 (lihat bagian di
+bawah). Review independen tetap terblokir (`Permission denied: subagent`);
+review dilakukan sendiri terhadap status, envelope, state database, dan hasil
+test riil. Status Phase 8: selesai untuk verifikasi dan dokumentasi; kode
+aplikasi tidak berubah.
+
+## Phase 9 — Pengujian lengkap
+
+Implementasi: menambahkan satu test integrasi nyata,
+`tests/test_api.py::test_real_database_lock_from_another_process_returns_503`.
+Test ini menjalankan proses Python kedua yang memegang `BEGIN IMMEDIATE` pada
+database test, lalu memastikan request Flask menunggu sampai timeout, menerima
+`503` ber-envelope, dan tidak membuat barang. Tidak ada kode aplikasi yang
+diubah. Test lain yang sudah ada tidak diganti dan tidak diduplikasi.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+Hasil aktual: **242 passed in 15.58s**, exit code 0, tanpa test skipped atau
+warning. Jumlah tersebut terdiri dari:
+
+| File test | Jumlah | Hasil |
+|---|---:|---|
+| `tests/test_api.py` | 69 | PASS |
+| `tests/test_database.py` | 37 | PASS |
+| `tests/test_frontend.py` | 4 | PASS |
+| `tests/test_models.py` | 62 | PASS |
+| `tests/test_services.py` | 61 | PASS |
+| `tests/test_setup.py` | 9 | PASS |
+| **Total** | **242** | **PASS** |
+
+Setiap file juga dijalankan terpisah dengan `-p no:cacheprovider` dan lulus
+dengan jumlah yang sama: API 69, database 37, frontend 4, model 62, service 61,
+setup 9. Tidak ada test yang bergantung pada file lain. Setiap test memakai
+fixture `tmp_path`; database baru dibuat per test dan tidak menyentuh
+`data/inventory.db`.
+
+### Cakupan requirement Phase 9
+
+| Area | Expected | Actual | Status |
+|---|---|---|---|
+| Item create/list/detail/update/delete | 200/201 dan state benar | 200/201; stok, metadata, riwayat konsisten | PASS |
+| Item invalid/missing | 400 field atau 404 | 400 envelope field; 404 untuk ID hilang | PASS |
+| Stock-in/stock-out | Stok dan riwayat bertambah tepat satu | Sesuai; tipe IN/OUT benar | PASS |
+| Insufficient stock | 400; stok/riwayat tetap | Sesuai; stok tetap, riwayat tidak bertambah | PASS |
+| Quantity invalid | 400 field quantity | Nol, negatif, terlalu besar, tipe salah ditolak | PASS |
+| Transaksi missing item | 404; tanpa riwayat | Sesuai | PASS |
+| Riwayat | Urut terbaru, maksimal lima di dashboard | Sesuai; tie-break id DESC | PASS |
+| Dashboard | Jumlah item, total stok, low-stock, recent | Sesuai termasuk nilai inventaris string | PASS |
+| API valid/invalid JSON | 200/201 envelope; 400 body | Sesuai; malformed, kosong, non-object ditolak | PASS |
+| Status/envelope | 400/404/405/409/415/500/503 | Semua memakai envelope JSON yang konsisten | PASS |
+| Atomicity/concurrency | Tidak ada stok negatif atau write parsial | Rollback dan dua worker lulus | PASS |
+| Lock timeout nyata | 503; tidak ada write parsial | 503; barang tidak dibuat | PASS |
+| Isolasi test | Database per test, tanpa data pengguna | `tmp_path`; file terpisah | PASS |
+| Frontend shell/API | Halaman dan aset tersaji; endpoint terhubung | 4 test frontend lulus | PASS |
+
+Test kunci yang mewakili tiap area:
+
+- Item: `test_item_crud_round_trip_without_history`,
+  `test_create_item_validation_returns_field_error`,
+  `test_get_item_path_errors`, `test_delete_missing_item_is_not_found`.
+- Transaksi: `test_stock_in_out_flow_and_history`,
+  `test_stock_out_insufficient_returns_400_and_leaves_state`,
+  `test_stock_transaction_validation`,
+  `test_stock_transaction_missing_item_is_not_found`.
+- Dashboard: `test_dashboard_summary_and_low_stock`,
+  `test_dashboard_recent_transactions_are_limited_to_five`,
+  `test_dashboard_inventory_value_is_exact_string`.
+- API: `test_json_media_type_variants`, `test_malformed_json_is_400`,
+  `test_non_object_json_is_400`, `test_unknown_route_and_wrong_method_return_json`,
+  `test_unexpected_exception_is_safe_500`.
+- Isolasi/atomicity: `test_app_instances_have_isolated_databases`,
+  `test_concurrent_stock_out_never_goes_negative`,
+  `test_stock_transaction_rolls_back_when_history_insert_fails`.
+- Lock nyata: `test_real_database_lock_from_another_process_returns_503`
+  (1 passed in 6.35s saat dijalankan sendiri).
+
+### Test lock dua proses
+
+Test menulis helper sementara ke `tmp_path`, menjalankan proses Python kedua,
+dan menunggu file penanda `READY`. Helper memegang lock tulis dengan
+`BEGIN IMMEDIATE`; request `POST /api/items` dari Flask test client menunggu
+timeout SQLite 5 detik. Expected: `503` dan tidak ada barang. Actual: `503`
+dengan pesan yang mengandung `sibuk`; daftar barang tetap kosong; helper keluar
+dengan exit code 0 setelah lock dilepas. Ini menutup batasan Phase 8 yang
+sebelumnya hanya memakai error yang disuntikkan.
+
+Keterbatasan Phase 9:
+
+- Test lock nyata menambah sekitar 5–6 detik karena memang menunggu timeout;
+  hasilnya bukan pengukuran performa.
+- Pengujian browser Phase 7 tidak dijalankan ulang oleh pytest; bukti browser
+  tetap terpisah di bagian Phase 7.
+- Tidak ada target persentase coverage; cakupan dibuktikan lewat matriks
+  requirement dan test yang benar-benar dijalankan.
+- Docker belum diuji; menjadi scope Phase 10.
+- Review independen masih terblokir (`Permission denied: subagent`); review
+  dilakukan sendiri terhadap test, state database, dan output pytest.
+
+Status Phase 9: selesai. Seluruh suite lulus, isolasi database terverifikasi,
+dan lock timeout nyata dua proses sudah tercakup.
 
 ## Menjalankan setup lokal
 
