@@ -39,24 +39,29 @@ CREATE INDEX IF NOT EXISTS idx_transactions_item_id
 """
 
 
+def connect_database(path: str | Path) -> sqlite3.Connection:
+    """Open a configured connection so callers can own transaction boundaries."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(
+        path,
+        timeout=5.0,
+        isolation_level=None,
+        autocommit=sqlite3.LEGACY_TRANSACTION_CONTROL,
+    )
+    connection.row_factory = sqlite3.Row
+    try:
+        connection.execute("PRAGMA foreign_keys = ON")
+    except sqlite3.Error:
+        connection.close()
+        raise
+    return connection
+
+
 def get_db() -> sqlite3.Connection:
     """Return this context's connection with explicit transaction control."""
     if "db" not in g:
-        path = Path(current_app.config["DATABASE"])
-        path.parent.mkdir(parents=True, exist_ok=True)
-        connection = sqlite3.connect(
-            path,
-            timeout=5.0,
-            isolation_level=None,
-            autocommit=sqlite3.LEGACY_TRANSACTION_CONTROL,
-        )
-        connection.row_factory = sqlite3.Row
-        try:
-            connection.execute("PRAGMA foreign_keys = ON")
-        except sqlite3.Error:
-            connection.close()
-            raise
-        g.db = connection
+        g.db = connect_database(current_app.config["DATABASE"])
     return g.db
 
 
