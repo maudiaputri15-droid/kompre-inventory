@@ -105,6 +105,7 @@ kompre-inventory-project/
 │   ├── DATABASE_DESIGN.md
 │   ├── DOCKER_GUIDE.md
 │   ├── ERROR_HANDLING.md
+│   ├── FINAL_AUDIT.md
 │   ├── LEARNING_GUIDE.md
 │   ├── OOP_EXPLANATION.md
 │   ├── PRESENTATION_GUIDE.md
@@ -472,6 +473,7 @@ tersedia.
 - [Hasil pengujian](docs/TEST_RESULTS.md)
 - [Panduan Docker](docs/DOCKER_GUIDE.md)
 - [Audit repository](docs/REPOSITORY_AUDIT.md)
+- [Audit kualitas akhir](docs/FINAL_AUDIT.md)
 
 ## Author
 

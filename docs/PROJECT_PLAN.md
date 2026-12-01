@@ -1,6 +1,6 @@
 # Rencana Proyek — Inventory Management System
 
-Tanggal: 30 November 2026; pembaruan Phase 13: 1 Desember 2026. Acuan:
+Tanggal: 30 November 2026; pembaruan Phase 14: 1 Desember 2026. Acuan:
 `../AGENTS.md`.
 
 ## Status dan keputusan
@@ -8,13 +8,14 @@ Tanggal: 30 November 2026; pembaruan Phase 13: 1 Desember 2026. Acuan:
 Rancangan Phase 1 telah disetujui pengguna dalam percakapan. Dokumen ini
 memformalkan rancangan tersebut. Phase 2 sudah diimplementasikan dan diverifikasi
 (9 test setup lulus dan smoke HTTP); Phase 3 skema database dan constraint selesai;
-Phase 4 model OOP sampai Phase 13 panduan belajar/presentasi selesai (total 242
-test lulus, Docker build/run/restart/persistensi terverifikasi, repository
-publik diaudit, README Indonesia tersedia, dan panduan presentasi serta belajar
-tersedia). Lihat README.md, TEST_RESULTS.md, REPOSITORY_AUDIT.md,
-PRESENTATION_GUIDE.md, dan LEARNING_GUIDE.md. Review proposal oleh Developer, QA,
-dan Reviewer telah dilakukan di sesi sebelumnya. Review independen atas file
-final belum dilakukan karena delegasi sesi saat ini tidak tersedia.
+Phase 4 model OOP sampai Phase 14 audit akhir selesai untuk scope pembelajaran
+(total 242 test lulus, E2E browser dan Docker build/run/restart/persistensi
+terverifikasi, repository publik diaudit, README Indonesia tersedia, panduan
+presentasi/belajar tersedia, dan checklist audit akhir terisi). Lihat README.md,
+TEST_RESULTS.md, REPOSITORY_AUDIT.md, PRESENTATION_GUIDE.md,
+LEARNING_GUIDE.md, dan FINAL_AUDIT.md. Review proposal oleh Developer, QA, dan
+Reviewer telah dilakukan di sesi sebelumnya. Review independen atas file final
+belum dilakukan karena delegasi sesi saat ini tidak tersedia.
 
 Keputusan: harga rupiah bulat; stok awal positif menghasilkan transaksi IN;
 edit barang hanya metadata; penghapusan ditolak jika barang memiliki riwayat.
@@ -110,6 +111,7 @@ Docker: [DOCKER_GUIDE.md](DOCKER_GUIDE.md).
 Repository: [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md).
 Presentasi: [PRESENTATION_GUIDE.md](PRESENTATION_GUIDE.md).
 Belajar: [LEARNING_GUIDE.md](LEARNING_GUIDE.md).
+Audit akhir: [FINAL_AUDIT.md](FINAL_AUDIT.md).
 README: [README.md](../README.md).
 Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 
@@ -130,7 +132,7 @@ Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 | 11 | Repository dan milestone Git | Audit tracked file, secret, `.gitignore`, commit, dan remote terverifikasi |
 | 12 | README Indonesia | Instruksi instalasi, run, API, test, Docker, dan troubleshooting sesuai aplikasi |
 | 13 | Panduan belajar dan presentasi | Referensi kode nyata dan alur demonstrasi |
-| 14 | Audit akhir | Checklist rubric dan laporan keterbatasan |
+| 14 | Audit akhir (selesai) | Checklist rubric, E2E browser, Docker, dan laporan keterbatasan di `FINAL_AUDIT.md` |
 
 Setiap fase: implementasi → verifikasi → review → laporan tujuan, file,
 perintah, hasil, masalah/perbaikan dan status. Critical issue menghalangi fase
