@@ -6,7 +6,8 @@ Tanggal: 30 November 2026. Acuan: `../AGENTS.md`.
 
 Rancangan Phase 1 telah disetujui pengguna dalam percakapan. Dokumen ini
 memformalkan rancangan tersebut. Phase 2 sudah diimplementasikan dan diverifikasi
-(9 test setup lulus dan smoke HTTP); lihat TEST_RESULTS.md. Review proposal oleh
+(9 test setup lulus dan smoke HTTP); Phase 3 skema database dan constraint selesai
+(total 46 test lulus). Lihat TEST_RESULTS.md. Review proposal oleh
 Developer, QA, dan Reviewer telah dilakukan di sesi sebelumnya. Review independen
 atas file final belum dilakukan karena delegasi sesi saat ini tidak tersedia.
 

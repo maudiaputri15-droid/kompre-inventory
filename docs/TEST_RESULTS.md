@@ -1,7 +1,13 @@
-# Hasil Pengujian — Phase 2
+# Hasil Pengujian
 
-Tanggal: 30 November 2026. Scope: factory, konfigurasi, lifecycle SQLite dan
-startup lokal. Belum mencakup tabel bisnis, CRUD/API inventaris, UI atau Docker.
+Tanggal: 30 November – 1 Desember 2026. Scope kumulatif: factory, konfigurasi,
+lifecycle SQLite, startup lokal dan skema database. Belum mencakup CRUD/API
+inventaris, UI atau Docker.
+
+## Phase 2 — Setup aplikasi
+
+Scope: factory, konfigurasi, lifecycle SQLite dan startup lokal. Belum
+mencakup tabel bisnis, CRUD/API inventaris, UI atau Docker.
 
 ## Environment
 
@@ -70,8 +76,39 @@ dibuat sesuai urutan pengerjaan nyata, lalu dipush ke
 
 Push diverifikasi melalui GitHub API: ketiga commit tampil dengan author
 `maudiaputri15-droid`. Commit berikutnya dibuat setiap phase selesai dan
-diverifikasi. Docker belum diperiksa. Skema items/transactions menjadi
-deliverable Phase 3.
+diverifikasi. Docker belum diperiksa.
+
+## Phase 3 — Skema database
+
+Implementasi: `SCHEMA` di `app/database/db.py`, dijalankan idempoten oleh
+`init_db()`. Tabel `items` dan `transactions` beserta NOT NULL, CHECK tipe/rentang,
+nama non-kosong, panjang teks, FK `ON DELETE RESTRICT`, dan index item_id.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_database.py -v
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+RED: **37 failed** karena `items`/`transactions` belum ada (`no such table`),
+bukan karena error tooling. GREEN setelah implementasi: seluruh suite
+**46 passed in 3.76s**, exit code 0.
+
+| Kasus | Expected | Actual | Status |
+|---|---|---|---|
+| Tabel, kolom, index | items/transactions lengkap; index item_id ada | Sesuai | PASS |
+| Round-trip valid | Nilai tersimpan dengan tipe benar | Sesuai | PASS |
+| Default field opsional | description/category `''`, stok/minimum `0` | Sesuai | PASS |
+| Item tidak valid (19 kasus) | IntegrityError; tidak ada row | Sesuai | PASS |
+| Transaksi tidak valid (11 kasus) | IntegrityError; tidak ada row | Sesuai | PASS |
+| Item tidak ada pada FK | IntegrityError | Sesuai | PASS |
+| Hapus item ber-riwayat | IntegrityError; item/riwayat utuh | Sesuai | PASS |
+| Hapus item tanpa riwayat | Sukses | Sesuai | PASS |
+| Init ulang | Data inventaris tidak hilang | Sesuai | PASS |
+
+Keterbatasan: belum ada mekanisme migrasi versi skema; `IF NOT EXISTS` hanya
+aman untuk database baru. Validasi aplikasi tetap wajib menolak boolean,
+string angka, dan float sebelum binding—CHECK database tidak membedakan
+boolean dari integer. Kode status HTTP dan API menjadi scope Phase 6.
 
 ## Menjalankan setup lokal
 

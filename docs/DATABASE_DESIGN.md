@@ -1,7 +1,8 @@
 # Desain Database
 
-Status: spesifikasi Phase 1, belum diimplementasikan atau diuji.
-Database SQLite lokal: `data/inventory.db`; test memakai file sementara terpisah.
+Status: diimplementasikan pada Phase 3; constraint dan FK diverifikasi di
+TEST_RESULTS.md. Database SQLite lokal: `data/inventory.db`; test memakai file
+sementara terpisah.
 Docker kelak memasang volume pada direktori data, bukan menyimpan data hanya di image.
 
 ## Skema
@@ -82,4 +83,5 @@ invariant lintas tabel milik service, bukan CHECK per baris.
 
 Uji inisialisasi ulang tanpa kehilangan data, FK di semua koneksi, constraint,
 commit/persistensi, rollback saat insert riwayat gagal, serta dua koneksi stok
-keluar bersamaan. Lihat TEST_PLAN.md. Belum ada hasil pengujian.
+keluar bersamaan. Lihat TEST_PLAN.md. Hasil aktual Phase 3 dicatat di
+TEST_RESULTS.md; rollback dan konkurensi service menjadi scope Phase 5.
