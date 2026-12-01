@@ -11,6 +11,11 @@ def app(tmp_path):
 
 
 @pytest.fixture
+def client(app):
+    return app.test_client()
+
+
+@pytest.fixture
 def db(app):
     from app.database.db import get_db
 
