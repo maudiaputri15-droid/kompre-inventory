@@ -1,3 +1,14 @@
+## Author
+
+**Author:** `maudiaputri15-droid`
+
+Nama: Inayah Maudia Devira Putri 
+NPM: 2371020080
+Kelompok: 11
+
+Repository: [maudiaputri15-droid/kompre-inventory](https://github.com/maudiaputri15-droid/kompre-inventory)
+
+
 # Inventory Management System
 
 Aplikasi inventaris kecil berbasis web untuk mencatat barang, stok masuk, stok
@@ -475,13 +486,7 @@ tersedia.
 - [Audit repository](docs/REPOSITORY_AUDIT.md)
 - [Audit kualitas akhir](docs/FINAL_AUDIT.md)
 
-## Author
 
-**Author:** `maudiaputri15-droid`
-
-Nama lengkap/NIM: _isi di sini sebelum presentasi._
-
-Repository: [maudiaputri15-droid/kompre-inventory](https://github.com/maudiaputri15-droid/kompre-inventory)
 
 ## Batasan
 
