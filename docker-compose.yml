@@ -1,0 +1,15 @@
+services:
+  inventory:
+    build:
+      context: .
+    image: inventory-app:local
+    ports:
+      - "5000:5000"
+    environment:
+      INVENTORY_DATABASE: /app/data/inventory.db
+      INVENTORY_HOST: 0.0.0.0
+    volumes:
+      - inventory-data:/app/data
+
+volumes:
+  inventory-data:

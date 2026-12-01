@@ -3,7 +3,8 @@
 Status: skema diimplementasikan pada Phase 3, transaksi service pada Phase 5;
 constraint, FK, rollback dan konkurensi diverifikasi di TEST_RESULTS.md.
 Database SQLite lokal: `data/inventory.db`; test memakai file sementara terpisah.
-Docker kelak memasang volume pada direktori data, bukan menyimpan data hanya di image.
+Docker memasang named volume pada `/app/data`, bukan menyimpan data hanya di
+image; persistensi setelah restart sudah diverifikasi pada Phase 10.
 
 ## Skema
 

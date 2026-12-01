@@ -7,8 +7,8 @@ Tanggal: 30 November 2026. Acuan: `../AGENTS.md`.
 Rancangan Phase 1 telah disetujui pengguna dalam percakapan. Dokumen ini
 memformalkan rancangan tersebut. Phase 2 sudah diimplementasikan dan diverifikasi
 (9 test setup lulus dan smoke HTTP); Phase 3 skema database dan constraint selesai;
-Phase 4 model OOP, Phase 5 service inventaris dan Phase 6 REST API selesai
-(total 237 test lulus). Lihat TEST_RESULTS.md. Review
+Phase 4 model OOP sampai Phase 10 Docker selesai (total 242 test lulus, Docker
+build/run/restart/persistensi terverifikasi). Lihat TEST_RESULTS.md. Review
 proposal oleh
 Developer, QA, dan Reviewer telah dilakukan di sesi sebelumnya. Review independen
 atas file final belum dilakukan karena delegasi sesi saat ini tidak tersedia.
@@ -103,6 +103,7 @@ encapsulation, inheritance dan polymorphism yang sebenarnya.
 Detail kontrak: [API_SPECIFICATION.md](API_SPECIFICATION.md).
 Skema/konsistensi: [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 Penanganan error: [ERROR_HANDLING.md](ERROR_HANDLING.md).
+Docker: [DOCKER_GUIDE.md](DOCKER_GUIDE.md).
 Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 
 ## Tahapan dan gate
@@ -118,7 +119,7 @@ Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 | 7 | Frontend | Pemeriksaan browser dan integrasi API |
 | 8 | Error handling dan ERROR_HANDLING.md | Sepuluh kasus error wajib |
 | 9 | Pengujian lengkap, TEST_RESULTS.md | pytest -v; hasil aktual |
-| 10 | Dockerfile, compose, DOCKER_GUIDE.md | Build/run/persistensi bila tersedia |
+| 10 | Dockerfile, compose, DOCKER_GUIDE.md | Build/run/restart/persistensi dan Compose terverifikasi |
 | 11 | Repository dan milestone Git | Status/commit nyata, tidak ada secret |
 | 12 | README Indonesia | Instruksi cocok dengan aplikasi |
 | 13 | Panduan belajar dan presentasi | Referensi kode nyata dan alur demonstrasi |
@@ -130,8 +131,9 @@ berikutnya. Repository Git diinisialisasi pada 1 Desember 2026 setelah Phase 2
 diverifikasi; tiga commit milestone dibuat sesuai urutan pengerjaan nyata dan
 dipush ke `origin` (lihat TEST_RESULTS.md). Setiap phase berikutnya di-commit
 saat benar-benar selesai. Phase 11 memeriksa keseluruhan repository, bukan
-merekayasa commit masa lalu. Publikasi GitHub memerlukan otorisasi. Docker yang
-belum diuji tidak disebut lulus.
+merekayasa commit masa lalu. Publikasi GitHub memerlukan otorisasi. Hasil Docker
+yang belum diuji tidak disebut lulus; Phase 10 sudah diuji dengan build, run,
+restart, Compose, dan volume nyata (lihat TEST_RESULTS.md).
 
 ## Pemetaan rubrik
 

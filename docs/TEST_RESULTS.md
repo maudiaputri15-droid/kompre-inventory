@@ -2,8 +2,8 @@
 
 Tanggal: 30 November – 1 Desember 2026. Scope kumulatif: factory, konfigurasi,
 lifecycle SQLite, startup lokal, skema database, model OOP, service inventaris,
-REST API JSON, frontend Fetch API, penanganan error, dan pengujian lengkap.
-Belum mencakup Docker.
+REST API JSON, frontend Fetch API, penanganan error, pengujian lengkap, serta
+Docker dengan persistensi SQLite.
 
 ## Phase 2 — Setup aplikasi
 
@@ -12,9 +12,10 @@ mencakup tabel bisnis, CRUD/API inventaris, UI atau Docker.
 
 ## Environment
 
-Windows, Python 3.12.4, Flask 3.1.2, pytest 8.4.2, virtualenv `.venv`.
-Dependency langsung dipin pada requirements.txt. `pip check`: No broken
-requirements found. Database test menggunakan tmp_path, bukan data pengguna.
+Windows, Python 3.12.4, Flask 3.1.2, pytest 8.4.2, virtualenv `.venv`,
+Docker CLI 29.7.2 dengan engine Linux, dan Docker Compose v5.4.0. Dependency
+langsung dipin pada requirements.txt. `pip check`: No broken requirements found.
+Database test menggunakan tmp_path, bukan data pengguna.
 
 ## Perintah yang dijalankan
 
@@ -77,7 +78,8 @@ dibuat sesuai urutan pengerjaan nyata, lalu dipush ke
 
 Push diverifikasi melalui GitHub API: ketiga commit tampil dengan author
 `maudiaputri15-droid`. Commit berikutnya dibuat setiap phase selesai dan
-diverifikasi. Docker belum diperiksa.
+diverifikasi. Docker diperiksa dan diverifikasi pada Phase 10 (lihat bagian di
+bawah).
 
 ## Phase 3 — Skema database
 
@@ -445,6 +447,86 @@ Keterbatasan Phase 9:
 
 Status Phase 9: selesai. Seluruh suite lulus, isolasi database terverifikasi,
 dan lock timeout nyata dua proses sudah tercakup.
+
+## Phase 10 — Docker dan persistensi SQLite
+
+Implementasi: `Dockerfile`, `.dockerignore`, dan `docker-compose.yml`. `run.py`
+kini membaca `INVENTORY_HOST` dengan default `127.0.0.1` agar perilaku lokal
+tidak berubah; Docker menetapkan `INVENTORY_HOST=0.0.0.0`. Image memakai
+`python:3.12-slim`, memasang dependency dari `requirements.txt`, menyalin
+`app/` dan `run.py`, membuat direktori `/app/data`, lalu berjalan sebagai user
+non-root `app`. Database diarahkan ke `/app/data/inventory.db` dan named volume
+dipasang pada `/app/data`, bukan pada file database.
+
+Docker Desktop awalnya belum berjalan. Setelah dinyalakan, engine Linux aktif.
+Perintah dan hasil aktual:
+
+```powershell
+docker --version
+docker info --format '{{.ServerVersion}} {{.OSType}}'
+docker compose version
+docker compose config
+docker build --progress=plain -t inventory-app .
+
+docker run --detach --name inventory-phase10-verify `
+  --publish 5000:5000 --volume inventory-phase10-data:/app/data inventory-app
+# POST /api/items, GET /api/items/1, GET /api/transactions,
+# docker stop/start, GET /api/items/1, GET /api/dashboard
+
+cmd.exe /c "docker compose -p inventory-phase10-compose up --build -d"
+# POST /api/items, docker compose stop/start, GET item
+cmd.exe /c "docker compose -p inventory-phase10-compose down -v"
+```
+
+Hasil build: image `inventory-app:latest` terbentuk dari
+`python:3.12-slim`; ukuran yang tercatat **204 MB disk usage, 49.1 MB content**.
+`docker compose config` valid dengan port host/container `5000` dan volume
+`inventory-data` pada `/app/data`.
+
+| Pemeriksaan | Expected | Actual | Status |
+|---|---|---|---|
+| Konfigurasi Compose | File valid, port/volume sesuai | Valid; target 5000; volume `/app/data` | PASS |
+| Build image | Image selesai tanpa error | `inventory-app:latest` terbentuk | PASS |
+| Halaman | UI tersaji | `GET /` menghasilkan 200 | PASS |
+| Dashboard container | Envelope sukses | `success=true`; data awal nol | PASS |
+| Create barang | 201 dan data dapat dibaca | 201; `Kotak Uji Docker` stok 7 | PASS |
+| Riwayat awal | Endpoint riwayat merespons | `GET /api/transactions` 200 dengan envelope sukses | PASS |
+| Restart container | Data tetap ada | Nama/stok 7 tetap; total item 1, stok 7, nilai 87500 | PASS |
+| User container | Bukan root | `uid=999(app) gid=999(app)` | PASS |
+| File database | Dapat ditulis user app | `inventory.db` milik `app:app` | PASS |
+| Compose up | Build dan service berjalan | Container Compose aktif; `/` 200 | PASS |
+| Compose restart | Data tetap ada | `Uji Compose` stok 3 tetap ada setelah stop/start | PASS |
+| Cleanup | Container/volume uji hilang | `down -v` menghapus container, volume, network | PASS |
+
+Compose diuji dengan nama project `inventory-phase10-compose` agar tidak
+mengganggu stack lain. Setelah verifikasi, container `inventory-phase10-verify`,
+volume `inventory-phase10-data`, serta stack/volume Compose uji sudah dihapus.
+Port `5000` kembali kosong. Verifikasi tidak menyentuh `data/inventory.db` milik
+host.
+
+Setelah perubahan `run.py`, seluruh suite dijalankan ulang:
+**242 passed in 17.94s**, exit code 0. Ini memastikan default host lokal dan
+import entry point tetap aman.
+
+Keterbatasan Phase 10:
+
+- Container memakai Flask development server, bukan WSGI produksi. Ini sesuai
+  scope proyek pembelajaran lokal; deployment publik tidak disediakan.
+- Belum ada healthcheck, restart policy, autentikasi, TLS, atau rate limiting.
+- `pytest` masih berada di `requirements.txt` yang sama dengan runtime karena
+  proyek belum memisahkan dependency development dan production.
+- Test pytest tidak dijalankan di dalam image karena `tests/` dikecualikan oleh
+  `.dockerignore`; suite dijalankan di host terhadap kode yang sama.
+- Verifikasi memakai Docker Desktop Windows dengan engine Linux. Detail izin
+  bind mount dapat berbeda di Docker Engine native Linux/macOS; named volume
+  adalah jalur yang didokumentasikan dan diuji.
+- Review independen masih terblokir (`Permission denied: subagent`); verifikasi
+  Docker dilakukan sendiri melalui build, HTTP, restart, dan pemeriksaan volume
+  nyata.
+
+Status Phase 10: selesai. Build, run, akses port, user non-root, dan persistensi
+data setelah restart terverifikasi. Panduan lengkap ada di
+[DOCKER_GUIDE.md](DOCKER_GUIDE.md).
 
 ## Menjalankan setup lokal
 
