@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gudang Ledger — sistem inventaris sederhana untuk memantau stok, transaksi, dan nilai persediaan.">
+  <title>Gudang Ledger — Sistem Inventaris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" data-view="dashboard" aria-label="Gudang Ledger, kembali ke dashboard">
+        <span class="brand-stamp" aria-hidden="true">GL</span>
+        <span class="brand-copy">
+          <span class="brand-kicker">Sistem inventaris</span>
+          <span class="brand-name">Gudang<br>Ledger</span>
+        </span>
+      </a>
+
+      <div class="sidebar-rule" aria-hidden="true"><span>01</span></div>
+
+      <nav class="primary-nav" aria-label="Navigasi utama">
+        <a class="nav-link" href="#dashboard" data-view="dashboard">
+          <span class="nav-number">01</span>
+          <span class="nav-label">Dashboard</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zm9 0h5v5h-5zM3 12h5v5H3zm9 0h5v5h-5z"/></svg>
+        </a>
+        <a class="nav-link" href="#inventaris" data-view="inventaris">
+          <span class="nav-number">02</span>
+          <span class="nav-label">Inventaris</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v3H3zm1 5h12v7H4zm4 2v3h4v-3z"/></svg>
+        </a>
+        <a class="nav-link" href="#transaksi" data-view="transaksi">
+          <span class="nav-number">03</span>
+          <span class="nav-label">Transaksi</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h9V6l5 5-5 5v-4H4z"/></svg>
+        </a>
+        <a class="nav-link" href="#riwayat" data-view="riwayat">
+          <span class="nav-number">04</span>
+          <span class="nav-label">Riwayat</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 10 5v3L6 4l4-4zm1 5h2v4l3 2-1 1.7-4-2.7z"/></svg>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <span class="live-pill live-pill-dark"><span class="live-dot"></span>SQLite lokal</span>
+        <p>Data tersimpan di server. Tidak ada cloud, tidak ada akun.</p>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-context">
+          <span class="topbar-label">Ruang kerja</span>
+          <span class="topbar-date" id="today-label">—</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-pill"><span class="live-dot"></span>API aktif</span>
+          <a class="topbar-link" href="#inventaris">Buka inventaris</a>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <div class="global-progress" id="global-progress" hidden><span></span></div>
+
+        <div class="error-banner" id="error-banner" role="alert" hidden>
+          <div>
+            <strong>Data belum bisa dimuat.</strong>
+            <p id="error-message">Periksa koneksi ke server lalu coba lagi.</p>
+          </div>
+          <button type="button" class="btn btn-small" id="retry-button">Coba lagi</button>
+        </div>
+
+        <section class="view" id="view-dashboard" aria-labelledby="dashboard-title">
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Ringkasan / 01</p>
+              <h1 id="dashboard-title">Posisi gudang,<br><em>dalam satu pandangan.</em></h1>
+              <p class="lede">Pantau nilai persediaan, barang yang perlu restock, dan gerakan stok terbaru tanpa membuka spreadsheet.</p>
+            </div>
+            <button type="button" class="btn btn-accent btn-new" data-open-create>
+              <span aria-hidden="true">+</span> Barang baru
+            </button>
+          </header>
+
+          <div class="dashboard-grid">
+            <article class="hero-card">
+              <div class="hero-card-top">
+                <span class="eyebrow eyebrow-light">Posisi stok</span>
+                <span class="hero-live"><span></span>live</span>
+              </div>
+              <div class="hero-main">
+                <p class="hero-number" id="metric-stock">—</p>
+                <p class="hero-caption">unit tersimpan<br>di seluruh barang</p>
+              </div>
+              <div class="hero-footer">
+                <span id="hero-items">— jenis barang</span>
+                <span id="hero-low">— perlu restock</span>
+                <span class="hero-code">GL / 2026</span>
+              </div>
+              <span class="hero-ghost" aria-hidden="true">01</span>
+            </article>
+
+            <div class="metric-stack">
+              <article class="metric-card">
+                <span class="metric-label">Jenis barang</span>
+                <strong id="metric-items">—</strong>
+                <span class="metric-note">SKU terdaftar</span>
+              </article>
+              <article class="metric-card metric-card-accent">
+                <span class="metric-label">Stok rendah</span>
+                <strong id="metric-low">—</strong>
+                <span class="metric-note">perlu perhatian</span>
+              </article>
+              <article class="metric-card metric-card-wide">
+                <span class="metric-label">Nilai inventaris</span>
+                <strong id="metric-value">—</strong>
+                <span class="metric-note">harga × stok saat ini</span>
+              </article>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <article class="panel">
+              <header class="panel-head">
+                <div>
+                  <p class="eyebrow">Jejak terakhir</p>
+                  <h2>Riwayat terbaru</h2>
+                </div>
+                <a class="text-link" href="#riwayat">Lihat semua</a>
+              </header>
+              <div class="table-wrap">
+                <table class="ledger-table">
+                  <thead>
+                    <tr>
+                      <th>Waktu</th>
+                      <th>Barang</th>
+                      <th>Jenis</th>
+                      <th class="align-right">Jumlah</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-body">
+                    <tr><td colspan="4" class="loading-cell">Memuat riwayat...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel attention-panel">
+              <header class="panel-head">
+                <div>
+                  <p class="eyebrow">Sinyal restock</p>
+                  <h2>Perlu perhatian</h2>
+                </div>
+                <span class="count-pill" id="low-count">0</span>
+              </header>
+              <ul class="low-list" id="low-list">
+                <li class="loading-cell">Memuat sinyal stok...</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-inventaris" aria-labelledby="inventory-title">
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Berkas / 02</p>
+              <h1 id="inventory-title">Inventaris</h1>
+              <p class="lede">Cari, tambah, ubah, dan hapus barang. Setiap perubahan langsung masuk ke ledger SQLite.</p>
+            </div>
+            <button type="button" class="btn btn-accent btn-new" data-open-create>
+              <span aria-hidden="true">+</span> Tambah barang
+            </button>
+          </header>
+
+          <div class="toolbar">
+            <label class="search-field">
+              <span class="sr-only">Cari barang</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 1 1-3.9 9.4l-2.2 2.2-1.4-1.4 2.2-2.2A5.5 5.5 0 0 1 8.5 3m0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7"/></svg>
+              <input type="search" id="search-input" placeholder="Cari nama atau kategori..." autocomplete="off">
+            </label>
+            <span class="toolbar-note" id="inventory-count">—</span>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="table-wrap">
+              <table class="ledger-table inventory-table">
+                <thead>
+                  <tr>
+                    <th>Barang</th>
+                    <th>Harga</th>
+                    <th class="align-right">Stok</th>
+                    <th class="align-right">Min.</th>
+                    <th>Status</th>
+                    <th class="align-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-body">
+                  <tr><td colspan="6" class="loading-cell">Memuat inventaris...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-transaksi" aria-labelledby="transaction-title">
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Mutasi / 03</p>
+              <h1 id="transaction-title">Transaksi</h1>
+              <p class="lede">Catat barang masuk atau keluar. Stok dan riwayat disimpan dalam satu transaksi database.</p>
+            </div>
+          </header>
+
+          <div class="transaction-grid">
+            <form class="ticket ticket-in" id="form-in" data-type="in" novalidate>
+              <header class="ticket-head">
+                <span class="ticket-code">IN / 01</span>
+                <h2>Stok masuk</h2>
+                <p>Barang datang, stok bertambah, riwayat tercatat.</p>
+              </header>
+              <label class="field">
+                <span>Barang</span>
+                <select name="item_id" class="item-select" required>
+                  <option value="">Memuat barang...</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Jumlah</span>
+                <span class="quantity-input">
+                  <input name="quantity" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="0" required>
+                  <span class="quantity-unit">unit</span>
+                </span>
+              </label>
+              <label class="field">
+                <span>Catatan <em>opsional</em></span>
+                <textarea name="notes" maxlength="1000" rows="2" placeholder="Contoh: penerimaan supplier"></textarea>
+              </label>
+              <p class="form-error" data-form-error role="alert"></p>
+              <button type="submit" class="btn btn-in">Catat stok masuk</button>
+            </form>
+
+            <form class="ticket ticket-out" id="form-out" data-type="out" novalidate>
+              <header class="ticket-head">
+                <span class="ticket-code">OUT / 02</span>
+                <h2>Stok keluar</h2>
+                <p>Barang dipakai atau dikirim, stok berkurang.</p>
+              </header>
+              <label class="field">
+                <span>Barang</span>
+                <select name="item_id" class="item-select" required>
+                  <option value="">Memuat barang...</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Jumlah</span>
+                <span class="quantity-input">
+                  <input name="quantity" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="0" required>
+                  <span class="quantity-unit">unit</span>
+                </span>
+              </label>
+              <label class="field">
+                <span>Catatan <em>opsional</em></span>
+                <textarea name="notes" maxlength="1000" rows="2" placeholder="Contoh: pemakaian harian"></textarea>
+              </label>
+              <p class="form-error" data-form-error role="alert"></p>
+              <button type="submit" class="btn btn-accent">Catat stok keluar</button>
+            </form>
+          </div>
+
+          <article class="panel guide-panel">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">Aturan main</p>
+                <h2>Cara kerja singkat</h2>
+              </div>
+            </header>
+            <ol class="guide-list">
+              <li><span>01</span><p>Stok masuk menambah jumlah dan mencatat transaksi <strong>IN</strong>.</p></li>
+              <li><span>02</span><p>Stok keluar mengurangi jumlah dan mencatat transaksi <strong>OUT</strong>.</p></li>
+              <li><span>03</span><p>Stok tidak boleh minus. Sistem menolak pengeluaran melebihi stok tersedia.</p></li>
+            </ol>
+          </article>
+        </section>
+
+        <section class="view" id="view-riwayat" aria-labelledby="history-title">
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Jejak / 04</p>
+              <h1 id="history-title">Riwayat</h1>
+              <p class="lede">Semua gerakan stok, terbaru lebih dulu. Riwayat bersifat read-only.</p>
+            </div>
+          </header>
+
+          <div class="toolbar">
+            <div class="filter-group" role="group" aria-label="Filter jenis transaksi">
+              <button type="button" class="filter-button is-active" data-history-filter="ALL" aria-pressed="true">Semua</button>
+              <button type="button" class="filter-button" data-history-filter="IN" aria-pressed="false">Masuk</button>
+              <button type="button" class="filter-button" data-history-filter="OUT" aria-pressed="false">Keluar</button>
+            </div>
+            <span class="toolbar-note" id="history-count">—</span>
+          </div>
+
+          <article class="panel table-panel">
+            <div class="table-wrap">
+              <table class="ledger-table history-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Jenis</th>
+                    <th>Barang</th>
+                    <th class="align-right">Jumlah</th>
+                    <th>Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="history-body">
+                  <tr><td colspan="5" class="loading-cell">Memuat riwayat...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog class="sheet" id="item-dialog">
+    <form class="sheet-form" id="item-form" novalidate>
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow" id="item-dialog-kicker">Form / 01</p>
+          <h2 id="item-dialog-title">Tambah barang</h2>
+        </div>
+        <button type="button" class="icon-button" data-close-dialog aria-label="Tutup formulir">&times;</button>
+      </header>
+
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Nama barang</span>
+          <input name="name" maxlength="100" autocomplete="off" required>
+        </label>
+        <label class="field">
+          <span>Kategori</span>
+          <input name="category" maxlength="50" autocomplete="off" placeholder="ATK">
+        </label>
+        <label class="field">
+          <span>Harga (Rp)</span>
+          <input name="price" type="number" min="0" max="1000000000" step="1" inputmode="numeric" required>
+        </label>
+        <label class="field" id="stock-field">
+          <span>Stok awal</span>
+          <input name="stock" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="0">
+        </label>
+        <label class="field">
+          <span>Minimum stok</span>
+          <input name="minimum_stock" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="0">
+        </label>
+        <label class="field field-wide">
+          <span>Deskripsi <em>opsional</em></span>
+          <textarea name="description" maxlength="1000" rows="3"></textarea>
+        </label>
+      </div>
+
+      <p class="form-error" id="item-form-error" role="alert"></p>
+      <footer class="sheet-actions">
+        <button type="button" class="btn btn-ghost" data-close-dialog>Batal</button>
+        <button type="submit" class="btn btn-accent" id="item-submit">Simpan barang</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet-detail" id="detail-dialog">
+    <header class="sheet-head">
+      <div>
+        <p class="eyebrow">Lembar barang</p>
+        <h2 id="detail-title">Detail barang</h2>
+      </div>
+      <button type="button" class="icon-button" data-close-dialog aria-label="Tutup detail">&times;</button>
+    </header>
+    <div class="detail-content" id="detail-content"></div>
+    <footer class="sheet-actions">
+      <button type="button" class="btn btn-ghost" data-close-dialog>Tutup</button>
+      <button type="button" class="btn btn-accent" id="detail-edit">Edit barang</button>
+    </footer>
+  </dialog>
+
+  <dialog class="sheet sheet-confirm" id="confirm-dialog">
+    <div class="confirm-mark" aria-hidden="true">!</div>
+    <h2>Hapus barang?</h2>
+    <p><strong id="confirm-name"></strong> akan dihapus permanen. Barang yang sudah punya riwayat transaksi tidak dapat dihapus.</p>
+    <footer class="sheet-actions">
+      <button type="button" class="btn btn-ghost" data-close-dialog>Batal</button>
+      <button type="button" class="btn btn-danger" id="confirm-delete">Hapus barang</button>
+    </footer>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
