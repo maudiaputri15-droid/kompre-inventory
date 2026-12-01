@@ -105,7 +105,9 @@ kompre-inventory-project/
 │   ├── DATABASE_DESIGN.md
 │   ├── DOCKER_GUIDE.md
 │   ├── ERROR_HANDLING.md
+│   ├── LEARNING_GUIDE.md
 │   ├── OOP_EXPLANATION.md
+│   ├── PRESENTATION_GUIDE.md
 │   ├── PROJECT_PLAN.md
 │   ├── REPOSITORY_AUDIT.md
 │   ├── TEST_PLAN.md
@@ -463,6 +465,8 @@ tersedia.
 - [Spesifikasi REST API](docs/API_SPECIFICATION.md)
 - [Desain database](docs/DATABASE_DESIGN.md)
 - [Penjelasan OOP](docs/OOP_EXPLANATION.md)
+- [Panduan belajar](docs/LEARNING_GUIDE.md)
+- [Panduan presentasi](docs/PRESENTATION_GUIDE.md)
 - [Penanganan error](docs/ERROR_HANDLING.md)
 - [Rencana pengujian](docs/TEST_PLAN.md)
 - [Hasil pengujian](docs/TEST_RESULTS.md)
