@@ -1,8 +1,8 @@
 # Rencana Pengujian
 
-Status semua kasus: **PLANNED — belum dijalankan**. Tidak ada implementasi/test
-suite pada saat dokumen Phase 1 ditulis. Hasil aktual kelak dicatat dalam
-TEST_RESULTS.md; perintah rencana bukan bukti kelulusan.
+Status: matriks ini disusun pada Phase 1 sebagai rencana. Hasil aktual per phase
+dicatat di TEST_RESULTS.md; tabel di bawah tetap rencana, bukan klaim kelulusan.
+Perintah rencana bukan bukti kelulusan.
 
 ## Strategi dan isolasi
 

@@ -1,8 +1,8 @@
 # Hasil Pengujian
 
 Tanggal: 30 November – 1 Desember 2026. Scope kumulatif: factory, konfigurasi,
-lifecycle SQLite, startup lokal, skema database dan model OOP. Belum mencakup
-service, CRUD/API inventaris, UI atau Docker.
+lifecycle SQLite, startup lokal, skema database, model OOP dan service inventaris.
+Belum mencakup routes CRUD/API, UI atau Docker.
 
 ## Phase 2 — Setup aplikasi
 
@@ -139,8 +139,60 @@ seluruh suite **108 passed in 4.38s**, exit code 0.
 | IN/OUT polymorphic | Satu loop, efek berbeda | Sesuai | PASS |
 | Quantity/notes transaksi tidak valid | ValidationError; stok tetap | Sesuai | PASS |
 
-Keterbatasan: model belum terhubung ke database atau service; pemetaan exception
-ke HTTP dan transaksi database menjadi Phase 5–6.
+Keterbatasan: model belum terhubung ke database; pemetaan exception ke HTTP
+menjadi Phase 6.
+
+## Phase 5 — Service inventaris
+
+Implementasi: `InventoryService` di `app/services/inventory_service.py` dengan
+CRUD barang, stok IN/OUT, riwayat, dashboard, low-stock, validasi payload, dan
+`BEGIN IMMEDIATE` untuk setiap write. `connect_database()` dipisahkan dari
+`get_db()` agar worker konkurensi memakai konfigurasi koneksi yang sama.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_services.py -q
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+RED: **61 errors** karena modul `app.services` belum ada, bukan kegagalan
+tooling. GREEN: **61 passed in 3.30s**; seluruh suite **169 passed in 6.69s**,
+exit code 0. Test konkurensi dijalankan ulang tiga kali dan lulus setiap kali.
+
+| Kasus | Expected | Actual | Status |
+|---|---|---|---|
+| Create stok 0 | Tersimpan; tanpa transaksi nol | Sesuai | PASS |
+| Create stok awal 5 | Stok 5; tepat satu IN(5) `Stok awal` | Sesuai | PASS |
+| Default metadata | Deskripsi/kategori `''`, stok/minimum 0 | Sesuai | PASS |
+| Create tidak valid (12 kasus) | ValidationError field tepat; tanpa write | Sesuai | PASS |
+| Stok awal maksimum | 1.000.000 diterima; IN 1.000.000 | Sesuai | PASS |
+| List/detail | Urut id; detail sesuai; kosong `[]` | Sesuai | PASS |
+| ID tidak valid (7 kasus) | ValidationError field id | Sesuai | PASS |
+| ID tidak ada | NotFoundError | Sesuai | PASS |
+| Update metadata | Nama/harga/min berubah; stok/riwayat/created_at tetap | Sesuai | PASS |
+| Update berisi stock/field asing/kurang | Ditolak; tanpa perubahan parsial | Sesuai | PASS |
+| Update ID tidak ada | NotFoundError setelah validasi payload | Sesuai | PASS |
+| Rename | Riwayat memakai nama terkini | Sesuai | PASS |
+| Delete tanpa riwayat | Sukses; get berikutnya NotFoundError | Sesuai | PASS |
+| Delete dengan riwayat | Conflict; barang/riwayat utuh | Sesuai | PASS |
+| IN/OUT sukses | Stok dan satu riwayat baru konsisten | Sesuai | PASS |
+| OUT seluruh stok | Stok 0, sukses, low-stock true | Sesuai | PASS |
+| OUT melebihi stok | InsufficientStockError; stok/updated_at/riwayat tetap | Sesuai | PASS |
+| IN melebihi batas stok | ValidationError; state tetap | Sesuai | PASS |
+| Payload transaksi tidak valid (11 kasus) | ValidationError sebelum lookup; tanpa write | Sesuai | PASS |
+| Insert opening history gagal | Tidak ada barang/riwayat tersisa; retry berhasil | Sesuai | PASS |
+| Insert IN/OUT history gagal | Stock/updated_at/history rollback seluruhnya | Sesuai | PASS |
+| Riwayat | Terbaru dulu; tie-break id DESC | Sesuai | PASS |
+| Dashboard kosong | Nol, array kosong, `"0"` | Sesuai | PASS |
+| Dashboard agregat | Items 3, stock 5, low 2, nilai `"1300"` | Sesuai | PASS |
+| Dashboard recent | Maksimal 5, urutan terbaru | Sesuai | PASS |
+| Nilai inventaris besar | `"1000000000000000"` eksak | Sesuai | PASS |
+| Dua OUT4 dari stok5 | Satu sukses, satu insufficient; final 1 | Sesuai | PASS |
+
+Keterbatasan: service belum dipanggil melalui HTTP. Pemetaan NotFound/Conflict/
+Validation ke status API, penanganan JSON/media type, 500/503 dan lock timeout
+masih menjadi scope Phase 6 dan 8. Review independen tetap terblokir
+(`Permission denied: subagent`); review dilakukan sendiri terhadap atomicity,
+parameterized SQL, ownership transaksi dan hasil test riil.
 
 ## Menjalankan setup lokal
 
