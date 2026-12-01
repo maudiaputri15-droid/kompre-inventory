@@ -9,13 +9,6 @@ import sys
 import pytest
 
 
-@pytest.fixture
-def app(tmp_path):
-    from app import create_app
-
-    return create_app({"TESTING": True, "DATABASE": tmp_path / "test.db"})
-
-
 def test_factory_override_precedes_initialization(tmp_path, monkeypatch):
     from app import create_app
     from app.database.db import get_db

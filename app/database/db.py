@@ -6,6 +6,39 @@ import sqlite3
 from flask import Flask, current_app, g
 
 
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS items (
+    id INTEGER PRIMARY KEY CHECK (id > 0),
+    name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 100),
+    description TEXT NOT NULL DEFAULT '' CHECK (length(description) <= 1000),
+    category TEXT NOT NULL DEFAULT '' CHECK (length(category) <= 50),
+    price INTEGER NOT NULL
+        CHECK (typeof(price) = 'integer' AND price BETWEEN 0 AND 1000000000),
+    stock INTEGER NOT NULL DEFAULT 0
+        CHECK (typeof(stock) = 'integer' AND stock BETWEEN 0 AND 1000000),
+    minimum_stock INTEGER NOT NULL DEFAULT 0
+        CHECK (typeof(minimum_stock) = 'integer'
+               AND minimum_stock BETWEEN 0 AND 1000000),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS transactions (
+    id INTEGER PRIMARY KEY CHECK (id > 0),
+    item_id INTEGER NOT NULL,
+    transaction_type TEXT NOT NULL CHECK (transaction_type IN ('IN', 'OUT')),
+    quantity INTEGER NOT NULL
+        CHECK (typeof(quantity) = 'integer' AND quantity BETWEEN 1 AND 1000000),
+    notes TEXT NOT NULL DEFAULT '' CHECK (length(notes) <= 1000),
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE RESTRICT
+);
+
+CREATE INDEX IF NOT EXISTS idx_transactions_item_id
+    ON transactions (item_id);
+"""
+
+
 def get_db() -> sqlite3.Connection:
     """Return this context's connection with explicit transaction control."""
     if "db" not in g:
@@ -35,8 +68,8 @@ def close_db(error: BaseException | None = None) -> None:
 
 
 def init_db() -> None:
-    """Ensure the database can be opened; business schema arrives in Phase 3."""
-    get_db()
+    """Create missing tables without dropping or rewriting existing data."""
+    get_db().executescript(SCHEMA)
 
 
 def init_app(app: Flask) -> None:
