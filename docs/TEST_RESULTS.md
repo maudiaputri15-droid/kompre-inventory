@@ -1,8 +1,8 @@
 # Hasil Pengujian
 
 Tanggal: 30 November – 1 Desember 2026. Scope kumulatif: factory, konfigurasi,
-lifecycle SQLite, startup lokal, skema database, model OOP, service inventaris
-dan REST API JSON. Belum mencakup UI atau Docker.
+lifecycle SQLite, startup lokal, skema database, model OOP, service inventaris,
+REST API JSON dan frontend Fetch API. Belum mencakup Docker.
 
 ## Phase 2 — Setup aplikasi
 
@@ -242,6 +242,58 @@ timeout nyata dengan dua proses; skenario lock nyata menjadi bagian Phase 8–9.
 Review independen tetap terblokir; review dilakukan sendiri terhadap kontrak
 status/envelope, validasi sebelum lookup, sanitasi error dan hasil test riil.
 
+## Phase 7 — Frontend
+
+Implementasi: route `/` menyajikan `app/templates/index.html`; CSS responsif dan
+JavaScript vanilla mengambil seluruh data melalui Fetch API. UI menyediakan
+dashboard, inventaris (cari/detail/tambah/edit/hapus), transaksi masuk/keluar,
+riwayat dengan filter, dialog native, toast sukses/gagal, loading bar, empty
+state dan error banner dengan tombol coba lagi.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_frontend.py -q
+node --check app\static\js\app.js
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pip check
+```
+
+RED: **4 failed** karena `/` masih mengembalikan JSON 404 dan aset belum ada.
+GREEN: **4 passed in 1.10s**; `node --check` exit code 0 tanpa output; seluruh
+suite **241 passed in 11.15s**, exit code 0; `pip check` tidak menemukan
+dependency rusak.
+
+Pemeriksaan browser nyata memakai Google Chrome 158 headless melalui DevTools
+Protocol, server Flask pada database sementara yang di-seed lima barang,
+bukan `data/inventory.db`. Tidak ada Playwright atau dependency UI tambahan.
+
+| Kasus browser | Expected | Actual | Status |
+|---|---|---|---|
+| Dashboard | Total stok 136, 5 barang, 3 low-stock, nilai `Rp 4.430.000`, recent 5 | Sesuai | PASS |
+| Tambah barang + stok awal 7 | Dialog tertutup; barang muncul; riwayat IN `Stok awal` | Sesuai | PASS |
+| Stok keluar 3 | Total dashboard 140; stok barang 4; toast sukses | Sesuai | PASS |
+| Detail barang | Nama, kategori, status, harga, stok/minimum, waktu, deskripsi tampil | Sesuai | PASS |
+| Edit harga/minimum | Harga menjadi Rp 26.000; minimum 3; tanpa mengubah stok | Sesuai | PASS |
+| Form barang kosong/harga negatif | Dialog tetap terbuka; error nama dan harga tampil | Sesuai | PASS |
+| Stok keluar melebihi stok | 400 field quantity; pesan `Stok tidak mencukupi. Tersedia 2`; stok tetap 2 | Sesuai | PASS |
+| Pencarian `Tinta` | Tersisa satu baris yang cocok | Sesuai | PASS |
+| Filter riwayat `Masuk` | 6 baris IN, 0 badge OUT; `Semua` memulihkan daftar | Sesuai | PASS |
+| Hapus barang ber-riwayat | 409; item tetap ada; pesan error tampil | Sesuai | PASS |
+| Hapus barang tanpa riwayat | Baris hilang dari tabel dan data | Sesuai | PASS |
+| Desktop 1440 px | `scrollWidth == viewport`, tidak ada elemen keluar | Sesuai; 1425/1425 | PASS |
+| Mobile 390 px (emulasi) | `scrollWidth == viewport`, tabel/form responsif | Sesuai; 390/390 | PASS |
+
+Saat pemeriksaan mobile ditemukan search field setinggi 300 px karena
+`flex-basis: 300px` terbawa ke sumbu kolom. Diperbaiki menjadi `flex: 0 0 auto`
+pada breakpoint sempit; tangkapan layar ulang menunjukkan field normal dan
+tidak ada overflow. Pemeriksaan visual juga mencakup dialog tambah/detail/hapus
+serta tampilan transaksi dan riwayat.
+
+Keterbatasan: skrip browser berada di direktori sementara, bukan dependency
+aplikasi; hasilnya dicatat di sini tetapi tidak dijalankan ulang oleh pytest
+biasa. Review independen tetap terblokir (`Permission denied: subagent`);
+review dilakukan sendiri terhadap sanitasi HTML, state error/sukses, dan
+hasil browser riil. Docker menjadi scope Phase 10.
+
 ## Menjalankan setup lokal
 
 ```powershell
@@ -255,6 +307,6 @@ $env:INVENTORY_DATABASE = "C:\lokasi\inventory.db"
 ```
 
 Gunakan path absolut untuk lokasi yang tidak bergantung working directory.
-Server tetap berjalan sampai Ctrl+C; API tersedia di `/api/...`, sedangkan
-halaman `/` masih 404 sampai Phase 7. Untuk menjalankan test ulang:
+Server tetap berjalan sampai Ctrl+C; halaman `/` menyajikan UI inventaris dan
+API tersedia di `/api/...`. Untuk menjalankan test ulang:
 `.\.venv\Scripts\python.exe -m pytest -v`.

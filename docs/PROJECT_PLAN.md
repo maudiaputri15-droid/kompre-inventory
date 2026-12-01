@@ -61,6 +61,7 @@ Service menerima koneksi agar dapat diuji tanpa HTTP.
 | app/models/item.py | Barang dan perilaku stok |
 | app/models/transaction.py | Transaksi, TransaksiMasuk, TransaksiKeluar |
 | app/services/inventory_service.py | CRUD, transaksi, riwayat, dashboard |
+| app/routes/pages.py | Menyajikan shell halaman `/` |
 | app/routes/items.py | Endpoint barang |
 | app/routes/transactions.py | Endpoint transaksi |
 | app/routes/dashboard.py | Endpoint dashboard |
@@ -72,7 +73,8 @@ Baseline struktur mengikuti AGENTS.md: `app/`, `tests/`, `data/`, `docs/`,
 `requirements.txt`, `.gitignore`, `run.py`, `pytest.ini`, `Dockerfile`,
 `docker-compose.yml`, dan `README.md`. Setiap package Python memiliki
 `__init__.py` yang diperlukan. Tambahan test: `conftest.py`, `test_setup.py`,
-`test_models.py`, `test_database.py`, `test_services.py`.
+`test_models.py`, `test_database.py`, `test_services.py`, `test_api.py`,
+`test_frontend.py`.
 Direktori/modul dibuat pada fase yang membutuhkannya, bukan placeholder fitur.
 
 ## Desain class
