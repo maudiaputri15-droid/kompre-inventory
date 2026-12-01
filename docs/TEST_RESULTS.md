@@ -60,9 +60,18 @@ ownership koneksi, mode transaksi eksplisit, teardown tanpa commit, serta test
 riil tanpa mock. Tidak ditemukan blocker pada scope Phase 2. Ini bukan review
 independen, dan keterbatasan tersebut telah disetujui untuk eksekusi oleh pengguna.
 
-Belum ada Git repository/commit. `git rev-parse --git-dir` (dipanggil dengan &
-di PowerShell setelah wrapper perintah gagal parsing) memastikan bukan repository.
-Docker belum diperiksa. Skema items/transactions menjadi deliverable Phase 3.
+Repository Git diinisialisasi setelah verifikasi Phase 2. Tiga commit milestone
+dibuat sesuai urutan pengerjaan nyata, lalu dipush ke
+`https://github.com/maudiaputri15-droid/kompre-inventory.git` pada 1 Desember 2026:
+
+- `9f997f9` — chore: inisialisasi struktur proyek
+- `20f6224` — docs: tambahkan analisis dan perencanaan Phase 1
+- `4a30ddb` — feat: siapkan fondasi aplikasi Flask dan koneksi SQLite
+
+Push diverifikasi melalui GitHub API: ketiga commit tampil dengan author
+`maudiaputri15-droid`. Commit berikutnya dibuat setiap phase selesai dan
+diverifikasi. Docker belum diperiksa. Skema items/transactions menjadi
+deliverable Phase 3.
 
 ## Menjalankan setup lokal
 

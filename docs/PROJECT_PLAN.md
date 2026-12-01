@@ -120,9 +120,12 @@ Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 
 Setiap fase: implementasi → verifikasi → review → laporan tujuan, file,
 perintah, hasil, masalah/perbaikan dan status. Critical issue menghalangi fase
-berikutnya. Git diinisialisasi sebelum milestone commit pertama yang diizinkan;
-Phase 11 memeriksa keseluruhan repository, bukan merekayasa commit masa lalu.
-Publikasi GitHub memerlukan otorisasi. Docker yang belum diuji tidak disebut lulus.
+berikutnya. Repository Git diinisialisasi pada 1 Desember 2026 setelah Phase 2
+diverifikasi; tiga commit milestone dibuat sesuai urutan pengerjaan nyata dan
+dipush ke `origin` (lihat TEST_RESULTS.md). Setiap phase berikutnya di-commit
+saat benar-benar selesai. Phase 11 memeriksa keseluruhan repository, bukan
+merekayasa commit masa lalu. Publikasi GitHub memerlukan otorisasi. Docker yang
+belum diuji tidak disebut lulus.
 
 ## Pemetaan rubrik
 
