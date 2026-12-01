@@ -20,3 +20,15 @@ htmlcov/
 .vscode/
 .superpowers/
 .worktrees/
+
+# File internal workflow agent
+AGENTS.md
+opencode.json
+.opencode/
+docs/superpowers/
+docs/PHASE_*_PROGRESS.md
+
+# File sementara sistem operasi/editor
+.DS_Store
+Thumbs.db
+Desktop.ini

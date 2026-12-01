@@ -7,8 +7,9 @@ Tanggal: 30 November 2026. Acuan: `../AGENTS.md`.
 Rancangan Phase 1 telah disetujui pengguna dalam percakapan. Dokumen ini
 memformalkan rancangan tersebut. Phase 2 sudah diimplementasikan dan diverifikasi
 (9 test setup lulus dan smoke HTTP); Phase 3 skema database dan constraint selesai;
-Phase 4 model OOP sampai Phase 10 Docker selesai (total 242 test lulus, Docker
-build/run/restart/persistensi terverifikasi). Lihat TEST_RESULTS.md. Review
+Phase 4 model OOP sampai Phase 11 audit repository selesai (total 242 test lulus,
+Docker build/run/restart/persistensi terverifikasi, repository publik diaudit).
+Lihat TEST_RESULTS.md dan REPOSITORY_AUDIT.md. Review
 proposal oleh
 Developer, QA, dan Reviewer telah dilakukan di sesi sebelumnya. Review independen
 atas file final belum dilakukan karena delegasi sesi saat ini tidak tersedia.
@@ -104,6 +105,7 @@ Detail kontrak: [API_SPECIFICATION.md](API_SPECIFICATION.md).
 Skema/konsistensi: [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 Penanganan error: [ERROR_HANDLING.md](ERROR_HANDLING.md).
 Docker: [DOCKER_GUIDE.md](DOCKER_GUIDE.md).
+Repository: [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md).
 Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 
 ## Tahapan dan gate
@@ -120,7 +122,7 @@ Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 | 8 | Error handling dan ERROR_HANDLING.md | Sepuluh kasus error wajib |
 | 9 | Pengujian lengkap, TEST_RESULTS.md | pytest -v; hasil aktual |
 | 10 | Dockerfile, compose, DOCKER_GUIDE.md | Build/run/restart/persistensi dan Compose terverifikasi |
-| 11 | Repository dan milestone Git | Status/commit nyata, tidak ada secret |
+| 11 | Repository dan milestone Git | Audit tracked file, secret, `.gitignore`, commit, dan remote terverifikasi |
 | 12 | README Indonesia | Instruksi cocok dengan aplikasi |
 | 13 | Panduan belajar dan presentasi | Referensi kode nyata dan alur demonstrasi |
 | 14 | Audit akhir | Checklist rubric dan laporan keterbatasan |
@@ -130,7 +132,7 @@ perintah, hasil, masalah/perbaikan dan status. Critical issue menghalangi fase
 berikutnya. Repository Git diinisialisasi pada 1 Desember 2026 setelah Phase 2
 diverifikasi; tiga commit milestone dibuat sesuai urutan pengerjaan nyata dan
 dipush ke `origin` (lihat TEST_RESULTS.md). Setiap phase berikutnya di-commit
-saat benar-benar selesai. Phase 11 memeriksa keseluruhan repository, bukan
+saat benar-benar selesai. Phase 11 sudah memeriksa keseluruhan repository, bukan
 merekayasa commit masa lalu. Publikasi GitHub memerlukan otorisasi. Hasil Docker
 yang belum diuji tidak disebut lulus; Phase 10 sudah diuji dengan build, run,
 restart, Compose, dan volume nyata (lihat TEST_RESULTS.md).
