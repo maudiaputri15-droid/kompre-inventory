@@ -1,8 +1,8 @@
 # Hasil Pengujian
 
 Tanggal: 30 November – 1 Desember 2026. Scope kumulatif: factory, konfigurasi,
-lifecycle SQLite, startup lokal, skema database, model OOP dan service inventaris.
-Belum mencakup routes CRUD/API, UI atau Docker.
+lifecycle SQLite, startup lokal, skema database, model OOP, service inventaris
+dan REST API JSON. Belum mencakup UI atau Docker.
 
 ## Phase 2 — Setup aplikasi
 
@@ -194,6 +194,54 @@ masih menjadi scope Phase 6 dan 8. Review independen tetap terblokir
 (`Permission denied: subagent`); review dilakukan sendiri terhadap atomicity,
 parameterized SQL, ownership transaksi dan hasil test riil.
 
+## Phase 6 — REST API
+
+Implementasi: blueprint `items`, `transactions`, `dashboard`; envelope sukses/
+gagal konsisten; validasi media type dan body JSON; error handler untuk
+ValidationError, InsufficientStockError, NotFoundError, ConflictError,
+HTTPException, SQLite lock/timeout, dan exception tak terduga. Service tetap
+memegang validasi domain dan transaksi database.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_api.py -q
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+RED: **68 failed** karena seluruh route API belum terdaftar (request menerima
+404, bukan envelope). GREEN: **68 passed in 4.39s**; seluruh suite
+**237 passed in 10.48s**, exit code 0.
+
+| Kasus | Expected | Actual | Status |
+|---|---|---|---|
+| GET items kosong/berisi | 200 envelope, urut id | Sesuai | PASS |
+| POST item + stok awal | 201; IN `Stok awal`; GET detail/riwayat konsisten | Sesuai | PASS |
+| POST item default | Metadata default dan tanpa riwayat | Sesuai | PASS |
+| CRUD tanpa riwayat | GET/PUT/DELETE 200; detail berikutnya 404 | Sesuai | PASS |
+| Delete ber-riwayat | 409; barang/riwayat utuh | Sesuai | PASS |
+| Path ID | 0/negatif/>max 400; teks/desimal 404; hilang 404 | Sesuai | PASS |
+| Create validation (13 kasus) | 400 errors field; tanpa write | Sesuai | PASS |
+| Update validation (5 kasus) | 400; metadata/stok/riwayat tetap | Sesuai | PASS |
+| Update tidak lengkap/missing ID | 400 field; missing ID valid → 404 | Sesuai | PASS |
+| Validasi sebelum lookup | Payload invalid + ID hilang → 400 | Sesuai | PASS |
+| IN/OUT sukses | 201; stok dan riwayat baru konsisten | Sesuai | PASS |
+| OUT insufficient/stok nol | 400 quantity; state tetap | Sesuai | PASS |
+| IN melebihi batas | 400 quantity; stok tetap | Sesuai | PASS |
+| Transaksi missing item | 404; tanpa riwayat | Sesuai | PASS |
+| Transaksi validation (12 kasus) | 400 errors field; tanpa write | Sesuai | PASS |
+| Dashboard kosong/agregat | Nol, low-stock, nilai `"1300"` | Sesuai | PASS |
+| Dashboard recent/large value | Maks 5; nilai `"1000000000000000"` | Sesuai | PASS |
+| Media type | JSON/+json diterima; text/missing 415 | Sesuai | PASS |
+| Body kosong/malformed/non-object | 400 errors body | Sesuai | PASS |
+| Unknown route/method | JSON 404/405 | Sesuai | PASS |
+| Unexpected exception | 500 aman, tanpa detail internal | Sesuai | PASS |
+| Database locked | 503 pesan sibuk | Sesuai | PASS |
+
+Keterbatasan: UI/fetch frontend belum ada. 503 diuji dengan
+`sqlite3.OperationalError("database is locked")` yang disuntikkan, bukan lock
+timeout nyata dengan dua proses; skenario lock nyata menjadi bagian Phase 8–9.
+Review independen tetap terblokir; review dilakukan sendiri terhadap kontrak
+status/envelope, validasi sebelum lookup, sanitasi error dan hasil test riil.
+
 ## Menjalankan setup lokal
 
 ```powershell
@@ -207,5 +255,6 @@ $env:INVENTORY_DATABASE = "C:\lokasi\inventory.db"
 ```
 
 Gunakan path absolut untuk lokasi yang tidak bergantung working directory.
-Server tetap berjalan sampai Ctrl+C; halaman / masih 404 pada fase ini.
-Untuk menjalankan test ulang: `.\.venv\Scripts\python.exe -m pytest -v`.
+Server tetap berjalan sampai Ctrl+C; API tersedia di `/api/...`, sedangkan
+halaman `/` masih 404 sampai Phase 7. Untuk menjalankan test ulang:
+`.\.venv\Scripts\python.exe -m pytest -v`.

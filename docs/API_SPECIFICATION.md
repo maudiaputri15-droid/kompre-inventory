@@ -1,7 +1,8 @@
 # Spesifikasi REST API
 
-Status: kontrak Phase 1, belum diimplementasikan. Base URL lokal:
-`http://127.0.0.1:5000`. Semua endpoint di bawah mengembalikan JSON.
+Status: diimplementasikan dan diverifikasi pada Phase 6; dokumen ini tetap
+menjadi acuan kontrak. Base URL lokal: `http://127.0.0.1:5000`. Semua endpoint
+di bawah mengembalikan JSON. Hasil pengujian aktual: `docs/TEST_RESULTS.md`.
 
 ## Konvensi
 
