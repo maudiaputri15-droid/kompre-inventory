@@ -152,7 +152,9 @@ Low stock memakai stock <= minimum_stock, termasuk 0 <= 0.
 
 Semua endpoint dapat mengalami 500/503 karena akses database. API 404/405
 juga memakai envelope JSON. Error logging internal menyimpan diagnosis aman.
-Contoh validasi:
+Contoh validasi (sesuai implementasi dan verifikasi Phase 8):
 ```json
-{"success":false,"message":"Validasi gagal","errors":{"quantity":"Jumlah harus lebih besar dari nol"}}
+{"success":false,"message":"Validasi gagal","errors":{"quantity":"Jumlah harus antara 1 dan 1000000"}}
 ```
+Rincian alur, sepuluh skenario wajib, jaminan state, dan perilaku frontend:
+[ERROR_HANDLING.md](ERROR_HANDLING.md).

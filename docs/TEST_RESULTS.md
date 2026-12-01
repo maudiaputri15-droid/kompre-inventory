@@ -2,7 +2,7 @@
 
 Tanggal: 30 November – 1 Desember 2026. Scope kumulatif: factory, konfigurasi,
 lifecycle SQLite, startup lokal, skema database, model OOP, service inventaris,
-REST API JSON dan frontend Fetch API. Belum mencakup Docker.
+REST API JSON, frontend Fetch API, dan penanganan error. Belum mencakup Docker.
 
 ## Phase 2 — Setup aplikasi
 
@@ -293,6 +293,59 @@ aplikasi; hasilnya dicatat di sini tetapi tidak dijalankan ulang oleh pytest
 biasa. Review independen tetap terblokir (`Permission denied: subagent`);
 review dilakukan sendiri terhadap sanitasi HTML, state error/sukses, dan
 hasil browser riil. Docker menjadi scope Phase 10.
+
+## Phase 8 — Error handling
+
+Implementasi: tidak ada perubahan kode aplikasi karena handler dan validasi
+Phase 6 sudah mencakup seluruh skenario. Phase 8 menambahkan
+`docs/ERROR_HANDLING.md`, memverifikasi kesepuluh skenario wajib dengan Flask
+test client pada database sementara, dan mengoreksi contoh pesan quantity di
+`docs/API_SPECIFICATION.md` agar sesuai implementasi
+(`Jumlah harus antara 1 dan 1000000`).
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest `
+  "tests/test_api.py::test_create_item_validation_returns_field_error" `
+  "tests/test_api.py::test_stock_transaction_validation" `
+  "tests/test_api.py::test_stock_out_insufficient_returns_400_and_leaves_state" `
+  "tests/test_api.py::test_stock_transaction_missing_item_is_not_found" `
+  "tests/test_api.py::test_get_item_path_errors" `
+  "tests/test_api.py::test_malformed_json_is_400" -q
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Hasil aktual: **35 passed in 2.00s** untuk test fokus Phase 8; seluruh suite
+**241 passed in 12.11s**, exit code 0. Tidak ada test baru yang duplikat; test
+Phase 6 yang sudah ada menjadi bukti, dan probe memeriksa pesan aktual.
+
+Probe menggunakan database sementara, bukan `data/inventory.db`, dengan satu
+barang berstok `5` dan satu riwayat awal `IN 5`:
+
+| ID | Skenario | HTTP | `message` aktual | `errors` aktual |
+|---|---|---|---|---|
+| ERR-01 | Barang tanpa nama | 400 | `Validasi gagal` | `name`: `Nama wajib diisi` |
+| ERR-02 | Harga negatif | 400 | `Validasi gagal` | `price`: `Harga harus antara 0 dan 1000000000` |
+| ERR-03 | Stok negatif | 400 | `Validasi gagal` | `stock`: `Stok harus antara 0 dan 1000000` |
+| ERR-04 | Quantity nol | 400 | `Validasi gagal` | `quantity`: `Jumlah harus antara 1 dan 1000000` |
+| ERR-05 | Quantity negatif | 400 | `Validasi gagal` | `quantity`: `Jumlah harus antara 1 dan 1000000` |
+| ERR-06 | Stok keluar melebihi stok | 400 | `Stok tidak mencukupi` | `quantity`: `Stok tidak mencukupi. Tersedia 5` |
+| ERR-07 | ID barang tidak ditemukan | 404 | `Barang tidak ditemukan` | `{}` |
+| ERR-08 | JSON rusak | 400 | `Validasi gagal` | `body`: `Body JSON tidak valid` |
+| ERR-09 | Field wajib hilang | 400 | `Validasi gagal` | `quantity`: `Jumlah wajib diisi` |
+| ERR-10 | Tipe data salah | 400 | `Validasi gagal` | `price`: `Harga harus berupa bilangan bulat` |
+
+Setelah sepuluh request, stok tetap `5`, riwayat tetap `1`, dan `updated_at`
+tetap sama dengan `created_at`; tidak ada write parsial. Semua respons JSON
+memakai envelope yang sama dan tidak ada yang menjadi `500`. Rincian request,
+contoh respons, alur handler, dan perilaku frontend ada di
+[ERROR_HANDLING.md](ERROR_HANDLING.md).
+
+Keterbatasan Phase 8: `503` masih diuji dengan
+`sqlite3.OperationalError("database is locked")` yang disuntikkan, bukan lock
+timeout nyata dua proses; skenario itu menjadi bagian Phase 9. Review independen
+tetap terblokir (`Permission denied: subagent`); review dilakukan sendiri
+terhadap status, envelope, state database, dan hasil test riil. Status Phase 8:
+selesai untuk verifikasi dan dokumentasi; kode aplikasi tidak berubah.
 
 ## Menjalankan setup lokal
 

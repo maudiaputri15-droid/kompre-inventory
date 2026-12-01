@@ -102,6 +102,7 @@ encapsulation, inheritance dan polymorphism yang sebenarnya.
 
 Detail kontrak: [API_SPECIFICATION.md](API_SPECIFICATION.md).
 Skema/konsistensi: [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
+Penanganan error: [ERROR_HANDLING.md](ERROR_HANDLING.md).
 Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 
 ## Tahapan dan gate
@@ -115,7 +116,7 @@ Verifikasi: [TEST_PLAN.md](TEST_PLAN.md).
 | 5 | InventoryService | Service test, rollback, konkurensi |
 | 6 | REST API | Endpoint, status, JSON, integrasi |
 | 7 | Frontend | Pemeriksaan browser dan integrasi API |
-| 8 | Error handling dan dokumentasi | Sepuluh kasus error wajib |
+| 8 | Error handling dan ERROR_HANDLING.md | Sepuluh kasus error wajib |
 | 9 | Pengujian lengkap, TEST_RESULTS.md | pytest -v; hasil aktual |
 | 10 | Dockerfile, compose, DOCKER_GUIDE.md | Build/run/persistensi bila tersedia |
 | 11 | Repository dan milestone Git | Status/commit nyata, tidak ada secret |
