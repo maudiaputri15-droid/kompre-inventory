@@ -1,8 +1,8 @@
 # Hasil Pengujian
 
 Tanggal: 30 November – 1 Desember 2026. Scope kumulatif: factory, konfigurasi,
-lifecycle SQLite, startup lokal dan skema database. Belum mencakup CRUD/API
-inventaris, UI atau Docker.
+lifecycle SQLite, startup lokal, skema database dan model OOP. Belum mencakup
+service, CRUD/API inventaris, UI atau Docker.
 
 ## Phase 2 — Setup aplikasi
 
@@ -109,6 +109,38 @@ Keterbatasan: belum ada mekanisme migrasi versi skema; `IF NOT EXISTS` hanya
 aman untuk database baru. Validasi aplikasi tetap wajib menolak boolean,
 string angka, dan float sebelum binding—CHECK database tidak membedakan
 boolean dari integer. Kode status HTTP dan API menjadi scope Phase 6.
+
+## Phase 4 — Model OOP
+
+Implementasi: `Barang` (validasi, stok read-only, `tambah_stok`,
+`kurangi_stok`, `is_low_stock`, `to_dict`), `Transaksi` beserta
+`TransaksiMasuk`/`TransaksiKeluar`, helper validasi dan exception domain.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_models.py -q
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+RED: **62 failed** karena modul `app.models` belum ada. GREEN: **62 passed**;
+seluruh suite **108 passed in 4.38s**, exit code 0.
+
+| Kasus | Expected | Actual | Status |
+|---|---|---|---|
+| Normalisasi nama/kategori | Trim spasi tepi | Sesuai | PASS |
+| Default field opsional | Deskripsi/kategori `''`, stok 0, id None | Sesuai | PASS |
+| Data barang tidak valid (27 kasus) | ValidationError dengan field tepat | Sesuai | PASS |
+| Stok read-only | Assignment dari luar gagal | AttributeError | PASS |
+| Tambah/kurangi stok | Nilai berubah sesuai operasi | Sesuai | PASS |
+| Batas stok | 1.000.000 diterima; lebih ditolak | Sesuai | PASS |
+| Stok tidak cukup | InsufficientStockError; stok tetap | Sesuai | PASS |
+| Low stock | `<=` termasuk 0/0 | Sesuai | PASS |
+| `to_dict` | Schema API; tidak membocorkan `_stock` | Sesuai | PASS |
+| Base `proses()` | NotImplementedError | Sesuai | PASS |
+| IN/OUT polymorphic | Satu loop, efek berbeda | Sesuai | PASS |
+| Quantity/notes transaksi tidak valid | ValidationError; stok tetap | Sesuai | PASS |
+
+Keterbatasan: model belum terhubung ke database atau service; pemetaan exception
+ke HTTP dan transaksi database menjadi Phase 5–6.
 
 ## Menjalankan setup lokal
 
